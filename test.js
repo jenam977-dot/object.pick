@@ -47,6 +47,20 @@ describe('.pick()', function() {
     assert.deepEqual(pick({foo: 'foo', bar: 'bar', baz: 'baz'}, ['foo', 'bar']), {foo: 'foo', bar: 'bar'});
   });
 
+  it('should pick an own __proto__ property as a regular key', function() {
+    var obj = JSON.parse('{"__proto__":{"polluted":true},"a":"a"}');
+    var res = pick(obj, ['__proto__', 'a']);
+    assert.equal(Object.prototype.hasOwnProperty.call(res, '__proto__'), true);
+    assert.deepEqual(res['__proto__'], {polluted: true});
+    assert.equal(res.a, 'a');
+    assert.equal({}.polluted, undefined);
+    assert.equal(Object.getPrototypeOf(res), Object.prototype);
+
+    var single = pick(obj, '__proto__');
+    assert.equal(Object.prototype.hasOwnProperty.call(single, '__proto__'), true);
+    assert.deepEqual(single['__proto__'], {polluted: true});
+  });
+
   it('should ignore keys that do not exist', function() {
     assert.deepEqual(pick({a: 'a', b: 'b', c: 'c'}, ['a', 'b', 'foo']), {a: 'a', b: 'b'});
     assert.deepEqual(pick({foo: 'foo', bar: 'bar', baz: 'baz'}, ['foo', 'bar', 'abc']), {foo: 'foo', bar: 'bar'});
